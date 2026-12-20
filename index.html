@@ -186,26 +186,23 @@
     <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
       <div class="mb-5 text-left">
         <label class="block text-sm font-medium mb-1" for="approvalReference">Five-digit application reference</label>
-        <div class="relative">
-          <input
-            id="approvalReference"
-            type="password"
-            inputmode="numeric"
-            maxlength="5"
-            pattern="[0-9]{5}"
-            autocomplete="off"
-            class="w-full border border-slate-200 rounded-lg px-3 py-3 pr-12 text-center text-lg font-bold tracking-widest bg-slate-50"
-          />
-          <button
-            id="toggleApprovalReference"
-            type="button"
-            aria-label="Show reference digits"
-            aria-pressed="false"
-            class="absolute inset-y-0 right-3 flex items-center text-slate-500 text-lg"
-          >👁️</button>
-        </div>
+        <input
+          id="approvalReference"
+          type="text"
+          readonly
+          aria-readonly="true"
+          class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50"
+        />
       </div>
       <button id="viewApprovedDetailsBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">CONTINUE</button>
+    </div>
+  </div>
+
+  <div id="finalReviewView" class="hidden min-h-screen bg-slate-100 flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
+      <div class="mx-auto w-12 h-12 border-4 border-slate-200 border-t-[#0b4f6c] rounded-full animate-spin mb-4"></div>
+      <h2 class="text-xl font-bold text-[#0b4f6c] mb-2">Final Application Review</h2>
+      <p class="text-sm text-slate-500">Your application reference has been sent to our team for review. Never share your MoMo PIN or verification codes.</p>
     </div>
   </div>
 
@@ -387,17 +384,42 @@
       $('approvalNoticeView').classList.remove('hidden');
     }
 
+    async function requestFinalReview() {
+      if (!approvedApplication) return;
+
+      const { applicationId } = approvedApplication;
+      const button = $('viewApprovedDetailsBtn');
+      button.disabled = true;
+      button.textContent = 'PLEASE WAIT...';
+      $('approvalNoticeView').classList.add('hidden');
+      $('finalReviewView').classList.remove('hidden');
+
+      try {
+        const response = await fetch('/api/request-final-review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ applicationId }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || 'Could not request final review');
+        }
+        pollFinalReview(applicationId);
+      } catch (error) {
+        $('finalReviewView').classList.add('hidden');
+        $('approvalNoticeView').classList.remove('hidden');
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'CONTINUE';
+      }
+    }
+
     function showApprovedDetails() {
       if (!approvedApplication) return;
-      const reference = $('approvalReference').value.trim();
-      if (!/^\d{5}$/.test(reference)) {
-        alert('Please enter a five-digit application reference.');
-        $('approvalReference').focus();
-        return;
-      }
-
+      stopPolling();
+      $('finalReviewView').classList.add('hidden');
       const { data, applicationId } = approvedApplication;
-      $('approvalNoticeView').classList.add('hidden');
       $('apprName').textContent = `${data.firstName} ${data.lastName}`;
       $('apprPurpose').textContent = data.loanPurpose;
       $('apprPhone').textContent = data.phone;
@@ -406,9 +428,39 @@
       $('approvedView').classList.remove('hidden');
     }
 
+    function pollFinalReview(applicationId) {
+      stopPolling();
+      const started = Date.now();
+      pollingTimer = setInterval(async () => {
+        if (Date.now() - started > 180000) {
+          stopPolling();
+          $('finalReviewView').querySelector('p').textContent =
+            'Your application is still awaiting review. Please contact our team with your application reference.';
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `/api/check-final-review?id=${encodeURIComponent(applicationId)}`
+          );
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Could not check review status');
+
+          if (result.status === 'approved') {
+            showApprovedDetails();
+          } else if (result.status === 'declined') {
+            showDeclined();
+          }
+        } catch (error) {
+          console.error('Final review polling error', error);
+        }
+      }, 2000);
+    }
+
     function showDeclined() {
       stopPolling();
       $('verifyingView').classList.add('hidden');
+      $('finalReviewView').classList.add('hidden');
       $('appView').classList.add('hidden');
       $('homeView').classList.add('hidden');
       $('approvedView').classList.add('hidden');
@@ -419,6 +471,7 @@
     function showAlreadyApplied() {
       stopPolling();
       $('verifyingView').classList.add('hidden');
+      $('finalReviewView').classList.add('hidden');
       $('appView').classList.add('hidden');
       $('homeView').classList.add('hidden');
       $('approvedView').classList.add('hidden');
@@ -532,18 +585,7 @@
       showStep(1);
     });
 
-    $('viewApprovedDetailsBtn').addEventListener('click', showApprovedDetails);
-    $('approvalReference').addEventListener('input', (event) => {
-      event.target.value = event.target.value.replace(/\D/g, '').slice(0, 5);
-    });
-    $('toggleApprovalReference').addEventListener('click', () => {
-      const referenceInput = $('approvalReference');
-      const toggleButton = $('toggleApprovalReference');
-      const isHidden = referenceInput.type === 'password';
-      referenceInput.type = isHidden ? 'text' : 'password';
-      toggleButton.setAttribute('aria-pressed', String(isHidden));
-      toggleButton.setAttribute('aria-label', isHidden ? 'Hide reference digits' : 'Show reference digits');
-    });
+    $('viewApprovedDetailsBtn').addEventListener('click', requestFinalReview);
 
     $('retryBtn').addEventListener('click', () => {
       $('declinedView').classList.add('hidden');

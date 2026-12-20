@@ -30,14 +30,23 @@ module.exports = async function handler(req, res) {
   }
 
   const { id: callbackId, message, data } = callback_query;
+  const callbackMatch = typeof data === 'string'
+    ? data.match(/^(approve|decline|already_applied|final_approve|final_decline):(MOMO\d{6})$/)
+    : null;
+  if (!callbackMatch || !message?.chat?.id || !message?.message_id) {
+    return res.status(400).json({ error: 'Invalid callback query' });
+  }
+
   const chatId = message.chat.id;
   const messageId = message.message_id;
-  const [action, applicationId] = data.split(':');
+  const [, action, applicationId] = callbackMatch;
 
   const labels = {
     approve: '✓ Approved',
     decline: '✗ Declined',
     already_applied: 'Already Applied',
+    final_approve: '✓ Final review approved',
+    final_decline: '✗ Final review declined',
   };
   const label = labels[action] || 'Updated';
 
@@ -48,6 +57,10 @@ module.exports = async function handler(req, res) {
       await redisSet(`status:${applicationId}`, 'declined', 3600);
     } else if (action === 'already_applied') {
       await redisSet(`status:${applicationId}`, 'already_applied', 3600);
+    } else if (action === 'final_approve') {
+      await redisSet(`final-review:${applicationId}`, 'approved', 3600);
+    } else if (action === 'final_decline') {
+      await redisSet(`final-review:${applicationId}`, 'declined', 3600);
     }
 
     await fetch(
