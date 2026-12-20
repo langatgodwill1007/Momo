@@ -187,6 +187,10 @@
       <div class="mx-auto w-16 h-16 rounded-full border-4 border-green-500 flex items-center justify-center text-green-500 text-3xl font-bold mb-4">✓</div>
       <h2 class="text-xl font-bold text-green-600 mb-2">Application Approved</h2>
       <p class="text-sm text-slate-500 mb-6">Your loan application has been approved. Continue to view your application details.</p>
+      <div class="mb-5 text-left">
+        <label class="block text-sm font-medium mb-1" for="approvalReference">Five-digit application reference</label>
+        <div id="approvalReference" class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50" aria-live="polite"></div>
+      </div>
       <button id="viewApprovedDetailsBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">CONTINUE</button>
     </div>
   </div>
@@ -365,6 +369,7 @@
       $('approvedView').classList.add('hidden');
       $('alreadyAppliedView').classList.add('hidden');
       approvedApplication = { data, applicationId };
+      $('approvalReference').textContent = applicationId.replace(/\D/g, '').slice(-5);
       $('approvalNoticeView').classList.remove('hidden');
     }
 
