@@ -98,6 +98,7 @@
           <div id="bar1" class="h-1.5 flex-1 rounded bg-teal-700"></div>
           <div id="bar2" class="h-1.5 flex-1 rounded bg-slate-200"></div>
           <div id="bar3" class="h-1.5 flex-1 rounded bg-slate-200"></div>
+          <div id="bar4" class="h-1.5 flex-1 rounded bg-slate-200"></div>
         </div>
 
         <!-- STEP 1 -->
@@ -137,11 +138,20 @@
         </div>
 
         <!-- STEP 3 -->
-        <div id="step3" class="hidden">
+        <div id="step3" class="hidden space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">ID Number / NRC Number</label>
+            <input id="idNumber" type="text" maxlength="20" autocomplete="off" placeholder="Enter your ID or NRC number" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div id="step4" class="hidden">
           <div class="bg-slate-50 border-l-4 border-[#0a2e5c] p-4 rounded-r-lg space-y-2 text-sm mb-4">
             <h4 class="font-bold text-[#0a2e5c] mb-2">Application Summary</h4>
             <div class="flex justify-between"><span>Applicant:</span><strong id="sumName"></strong></div>
             <div class="flex justify-between"><span>Phone:</span><strong id="sumPhone"></strong></div>
+            <div class="flex justify-between"><span>ID / NRC:</span><strong id="sumIdNumber"></strong></div>
             <div class="flex justify-between"><span>Purpose:</span><strong id="sumPurpose"></strong></div>
             <div class="flex justify-between"><span>Loan Request:</span><strong id="sumAmount"></strong></div>
             <div class="flex justify-between"><span>Duration:</span><strong id="sumTerm"></strong></div>
@@ -257,15 +267,18 @@
       $('step1').classList.toggle('hidden', step !== 1);
       $('step2').classList.toggle('hidden', step !== 2);
       $('step3').classList.toggle('hidden', step !== 3);
+      $('step4').classList.toggle('hidden', step !== 4);
       $('backStepBtn').classList.toggle('hidden', step === 1);
       $('bar1').className = 'h-1.5 flex-1 rounded ' + (step >= 1 ? 'bg-teal-700' : 'bg-slate-200');
       $('bar2').className = 'h-1.5 flex-1 rounded ' + (step >= 2 ? 'bg-teal-700' : 'bg-slate-200');
       $('bar3').className = 'h-1.5 flex-1 rounded ' + (step >= 3 ? 'bg-teal-700' : 'bg-slate-200');
+      $('bar4').className = 'h-1.5 flex-1 rounded ' + (step >= 4 ? 'bg-teal-700' : 'bg-slate-200');
       $('stepSubtitle').textContent =
         step === 1 ? 'Step 1: Personal Info' :
         step === 2 ? 'Step 2: Review Selection' :
-        'Step 3: Review & Confirm';
-      $('nextBtn').textContent = step < 3 ? 'NEXT STEP →' : 'CONFIRM & APPLY ✓';
+        step === 3 ? 'Step 3: ID Verification' :
+        'Step 4: Review & Confirm';
+      $('nextBtn').textContent = step < 4 ? 'NEXT STEP →' : 'CONFIRM & APPLY ✓';
     }
 
     $('getCashBtn').addEventListener('click', () => {
@@ -300,6 +313,7 @@
       state.phone = normalizePhone($('step2Phone').value);
       $('sumName').textContent = first + ' ' + last;
       $('sumPhone').textContent = state.phone;
+      $('sumIdNumber').textContent = $('idNumber').value.trim();
       $('sumPurpose').textContent = purpose;
       $('sumAmount').textContent = 'ZMW ' + state.amount;
       $('sumTerm').textContent = state.term + ' months Loan';
@@ -381,12 +395,22 @@
           return;
         }
         state.phone = normalizePhone(rawPhone);
-        updateSummary();
         showStep(3);
         return;
       }
 
       if (state.step === 3) {
+        if (!$('idNumber').value.trim()) {
+          alert('Please enter your ID or NRC number.');
+          $('idNumber').focus();
+          return;
+        }
+        updateSummary();
+        showStep(4);
+        return;
+      }
+
+      if (state.step === 4) {
         const btn = $('nextBtn');
         btn.disabled = true;
         btn.textContent = 'Submitting...';
@@ -396,6 +420,7 @@
           lastName: $('lastName').value.trim(),
           loanPurpose: $('purpose').value,
           phone: state.phone,
+          idNumber: $('idNumber').value.trim(),
           loanAmount: state.amount,
           duration: state.term,
           totalRepayment: state.total.toFixed(2),

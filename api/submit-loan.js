@@ -23,13 +23,14 @@ module.exports = async function handler(req, res) {
     firstName,
     lastName,
     phone,
+    idNumber,
     loanAmount,
     loanPurpose,
     duration,
     totalRepayment,
   } = req.body || {};
 
-  if (!firstName || !lastName || !phone || !loanAmount) {
+  if (!firstName || !lastName || !phone || !idNumber || !loanAmount) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
@@ -53,6 +54,7 @@ module.exports = async function handler(req, res) {
 
 Name: ${firstName} ${lastName}
 Phone: ${phone}
+ID / NRC: ${idNumber}
 Loan: ${loanPurpose}
 Amount: ZMW ${loanAmount}
 Duration: ${duration} months Loan
