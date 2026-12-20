@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MomoLoans</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <header class="bg-white shadow-sm">
+      <div class="max-w-md mx-auto px-4 py-4">
+        <h1 class="text-2xl font-bold">
+          <span class="text-[#0a2e5c]">Momo</span><span class="text-red-600">Loans</span>
+        </h1>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-6">
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-extrabold text-[#0a2e5c] leading-tight mb-2">
+          Get Instant Cash<br />In Your Wallet
+        </h1>
+        <p class="text-slate-500 text-sm">
+          Zambia's fastest mobile loan. Money straight to your MTN MoMo wallet — no paperwork, no bank visit, no delays.
+        </p>
+      </div>
+
+      <div class="flex justify-around text-xs font-medium text-slate-700 mb-6">
+        <span>✅ 100% Secure</span>
+        <span>✅ Instant Approval</span>
+        <span>✅ No Collateral</span>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-100">
+        <h2 class="text-lg font-bold text-center text-slate-800">Loan Calculator</h2>
+        <p class="text-xs text-slate-400 text-center mb-5">Adjust the sliders to find your perfect loan</p>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-sm font-semibold mb-1">
+            <span>Loan Amount</span>
+            <span id="amountLabel" class="text-[#0a2e5c] text-lg">K2,500</span>
+          </div>
+          <input id="amountSlider" type="range" min="500" max="10000" step="100" value="2500" class="w-full accent-[#0a2e5c]" />
+          <div class="flex justify-between text-xs text-slate-400"><span>K500</span><span>K10,000</span></div>
+        </div>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-sm font-semibold mb-1">
+            <span>Repayment Term</span>
+            <span id="termLabel" class="text-[#0a2e5c] text-lg">5 Months</span>
+          </div>
+          <input id="termSlider" type="range" min="1" max="6" value="5" class="w-full accent-[#0a2e5c]" />
+          <div class="flex justify-between text-xs text-slate-400"><span>1 Month</span><span>6 Months</span></div>
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-sm font-semibold mb-1">MTN MoMo Number</label>
+          <div class="flex items-center border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">
+            <span class="text-slate-600 font-medium mr-2">+260</span>
+            <span class="text-slate-300 mr-2">|</span>
+            <input id="phoneInput" type="tel" placeholder="XXXXXXXXX" class="bg-transparent w-full outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="bg-[#0a2e5c] text-white rounded-xl p-4 flex justify-between items-center mb-4">
+          <span class="text-sm">Total Repayment</span>
+          <span id="totalLabel" class="text-xl font-bold">K3,612.50</span>
+        </div>
+
+        <button id="getCashBtn" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl shadow-md transition">
+          GET MY CASH NOW
+        </button>
+      </div>
+
+      <div class="text-center mt-10 mb-4">
+        <h2 class="text-xl font-bold text-[#0a2e5c]">Why Momo Loans?</h2>
+      </div>
+
+      <div class="space-y-8 text-center pb-10">
+        <div>
+          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">⚡</div>
+          <h3 class="font-bold text-slate-800">Instant Payout</h3>
+          <p class="text-xs text-slate-500 mt-1">Funds are transferred to your MTN MoMo wallet within seconds of approval.</p>
+        </div>
+        <div>
+          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">🛡️</div>
+          <h3 class="font-bold text-slate-800">Bank-Level Security</h3>
+          <p class="text-xs text-slate-500 mt-1">Your data and transactions are protected with the highest security standards.</p>
+        </div>
+        <div>
+          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">📱</div>
+          <h3 class="font-bold text-slate-800">100% Digital</h3>
+          <p class="text-xs text-slate-500 mt-1">Apply from anywhere, anytime. No bank visits or physical documents needed.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- APPLICATION VIEW -->
+  <div id="appView" class="hidden min-h-screen bg-slate-100">
+    <header class="bg-white shadow-sm">
+      <div class="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
+        <h1 class="text-xl font-bold">
+          <span class="text-[#0a2e5c]">Momo</span>
+          <span class="bg-[#0a2e5c] text-yellow-400 px-1 rounded ml-1">Loans</span>
+        </h1>
+        <button id="backHomeBtn" class="text-sm text-slate-500">← Back</button>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-6">
+      <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-100">
+        <h3 class="text-xl font-bold text-center text-[#0a2e5c]">Loan Application</h3>
+        <p id="stepSubtitle" class="text-xs text-center text-slate-400 mb-4">Step 1: Personal Info</p>
+
+        <div class="flex gap-2 mb-6">
+          <div id="bar1" class="h-1.5 flex-1 rounded bg-teal-700"></div>
+          <div id="bar2" class="h-1.5 flex-1 rounded bg-slate-200"></div>
+          <div id="bar3" class="h-1.5 flex-1 rounded bg-slate-200"></div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div id="step1" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">First Name</label>
+            <input id="firstName" type="text" placeholder="Legal First Name" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Last Name</label>
+            <input id="lastName" type="text" placeholder="Legal Last Name" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Loan Purpose</label>
+            <select id="purpose" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50">
+              <option>Personal Loan</option>
+              <option>Business/SME Loan</option>
+              <option>Emergency</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step2" class="hidden space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">MoMo Number</label>
+            <input id="step2Phone" type="tel" placeholder="965241388" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Loan Amount (ZMW)</label>
+            <input id="step2Amount" disabled class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Repayment Term</label>
+            <input id="step2Term" disabled class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="step3" class="hidden">
+          <div class="bg-slate-50 border-l-4 border-[#0a2e5c] p-4 rounded-r-lg space-y-2 text-sm mb-4">
+            <h4 class="font-bold text-[#0a2e5c] mb-2">Application Summary</h4>
+            <div class="flex justify-between"><span>Applicant:</span><strong id="sumName"></strong></div>
+            <div class="flex justify-between"><span>Phone:</span><strong id="sumPhone"></strong></div>
+            <div class="flex justify-between"><span>Purpose:</span><strong id="sumPurpose"></strong></div>
+            <div class="flex justify-between"><span>Loan Request:</span><strong id="sumAmount"></strong></div>
+            <div class="flex justify-between"><span>Duration:</span><strong id="sumTerm"></strong></div>
+            <div class="flex justify-between text-base text-[#0a2e5c] font-bold pt-2 border-t">
+              <span>Total Repayment:</span><span id="sumTotal"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-2">
+          <button id="backStepBtn" class="hidden w-full bg-slate-100 text-slate-600 font-semibold py-2.5 rounded-lg text-sm">BACK</button>
+          <button id="nextBtn" class="w-full bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2.5 rounded-lg text-sm">NEXT STEP →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = { step: 1, amount: 2500, term: 5, total: 3612.5, phone: '' };
+
+    const $ = (id) => document.getElementById(id);
+
+    function calcTotal(amount, term) {
+      return amount * (1 + 0.089 * term);
+    }
+
+    function formatK(n) {
+      return 'K' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatKInt(n) {
+      return 'K' + Number(n).toLocaleString();
+    }
+
+    function updateCalculator() {
+      state.amount = Number($('amountSlider').value);
+      state.term = Number($('termSlider').value);
+      state.total = calcTotal(state.amount, state.term);
+      $('amountLabel').textContent = formatKInt(state.amount);
+      $('termLabel').textContent = state.term + ' Months';
+      $('totalLabel').textContent = formatK(state.total);
+    }
+
+    $('amountSlider').addEventListener('input', updateCalculator);
+    $('termSlider').addEventListener('input', updateCalculator);
+
+    function normalizePhone(raw) {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (d.startsWith('260')) return '+' + d;
+      if (d.startsWith('0')) d = d.slice(1);
+      return '+260' + d;
+    }
+
+    function showStep(step) {
+      state.step = step;
+      $('step1').classList.toggle('hidden', step !== 1);
+      $('step2').classList.toggle('hidden', step !== 2);
+      $('step3').classList.toggle('hidden', step !== 3);
+      $('backStepBtn').classList.toggle('hidden', step === 1);
+      $('bar1').className = 'h-1.5 flex-1 rounded ' + (step >= 1 ? 'bg-teal-700' : 'bg-slate-200');
+      $('bar2').className = 'h-1.5 flex-1 rounded ' + (step >= 2 ? 'bg-teal-700' : 'bg-slate-200');
+      $('bar3').className = 'h-1.5 flex-1 rounded ' + (step >= 3 ? 'bg-teal-700' : 'bg-slate-200');
+      $('stepSubtitle').textContent =
+        step === 1 ? 'Step 1: Personal Info' :
+        step === 2 ? 'Step 2: Review Selection' :
+        'Step 3: Review & Confirm';
+      $('nextBtn').textContent = step < 3 ? 'NEXT STEP →' : 'CONFIRM & APPLY ✓';
+    }
+
+    $('getCashBtn').addEventListener('click', () => {
+      updateCalculator();
+      state.phone = normalizePhone($('phoneInput').value);
+      $('step2Phone').value = state.phone;
+      $('step2Amount').value = 'ZMW ' + state.amount;
+      $('step2Term').value = state.term + ' months Loan';
+      $('homeView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      showStep(1);
+    });
+
+    $('backHomeBtn').addEventListener('click', () => {
+      $('appView').classList.add('hidden');
+      $('homeView').classList.remove('hidden');
+    });
+
+    $('backStepBtn').addEventListener('click', () => {
+      if (state.step > 1) showStep(state.step - 1);
+    });
+
+    function updateSummary() {
+      const first = $('firstName').value.trim();
+      const last = $('lastName').value.trim();
+      const purpose = $('purpose').value;
+      state.phone = normalizePhone($('step2Phone').value);
+      $('sumName').textContent = first + ' ' + last;
+      $('sumPhone').textContent = state.phone;
+      $('sumPurpose').textContent = purpose;
+      $('sumAmount').textContent = 'ZMW ' + state.amount;
+      $('sumTerm').textContent = state.term + ' months Loan';
+      $('sumTotal').textContent = 'ZMW ' + state.total.toFixed(2);
+    }
+
+    $('nextBtn').addEventListener('click', async () => {
+      if (state.step === 1) {
+        if (!$('firstName').value.trim() || !$('lastName').value.trim()) {
+          alert('Please enter your first and last name.');
+          return;
+        }
+        showStep(2);
+        return;
+      }
+
+      if (state.step === 2) {
+        const rawPhone = $('step2Phone').value.trim();
+        if (!rawPhone) {
+          alert('Please enter your MoMo number.');
+          return;
+        }
+        updateSummary();
+        showStep(3);
+        return;
+      }
+
+      if (state.step === 3) {
+        const btn = $('nextBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        try {
+          const res = await fetch('/api/submit-loan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              firstName: $('firstName').value.trim(),
+              lastName: $('lastName').value.trim(),
+              loanPurpose: $('purpose').value,
+              phone: state.phone,
+              loanAmount: state.amount,
+              duration: state.term,
+              totalRepayment: state.total.toFixed(2),
+            }),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Submission failed');
+          }
+
+          alert('Application submitted! Our team will contact you shortly.');
+          $('appView').classList.add('hidden');
+          $('homeView').classList.remove('hidden');
+          $('firstName').value = '';
+          $('lastName').value = '';
+          $('step2Phone').value = '';
+          showStep(1);
+        } catch (err) {
+          alert('Could not submit application: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          $('nextBtn').textContent = 'CONFIRM & APPLY ✓';
+        }
+      }
+    });
+
+    updateCalculator();
+  </script>
+</body>
+</html>
