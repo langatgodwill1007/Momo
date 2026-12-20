@@ -1,5 +1,18 @@
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+const UPSTASH_URL =
+  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const UPSTASH_TOKEN =
+  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+async function redisSet(key, value, exSeconds = 3600) {
+  await fetch(
+    `${UPSTASH_URL}/set/${encodeURIComponent(key)}/${encodeURIComponent(value)}?EX=${exSeconds}`,
+    {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+    }
+  );
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -20,7 +33,9 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
-  const applicationId = `APP_${Date.now()}`;
+  const applicationId = `MOMO${Math.floor(100000 + Math.random() * 900000)}`;
+
+  await redisSet(`status:${applicationId}`, 'pending', 3600);
 
   const message = `🏦 MoMo Loan Application
 
@@ -30,7 +45,7 @@ Loan: ${loanPurpose}
 Amount: ZMW ${loanAmount}
 Duration: ${duration} months Loan
 Total Repayment: ZMW ${totalRepayment}
-ID: ${applicationId}`;
+Reference: ${applicationId}`;
 
   const replyMarkup = {
     inline_keyboard: [
@@ -38,7 +53,6 @@ ID: ${applicationId}`;
         { text: '✓ Approved', callback_data: `approve:${applicationId}` },
         { text: '✗ Declined', callback_data: `decline:${applicationId}` },
       ],
-      [{ text: '⚠️ Already Applied', callback_data: `applied:${applicationId}` }],
     ],
   };
 
