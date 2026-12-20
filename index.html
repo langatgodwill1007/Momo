@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MomoLoans</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 
@@ -184,11 +187,15 @@
 
   <div id="approvalNoticeView" class="hidden min-h-screen bg-slate-100 flex items-center justify-center px-4">
     <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
+      <h2 class="text-xl font-bold text-[#0b4f6c] mb-2">Loan Approved</h2>
+      <p class="text-sm text-slate-500 mb-5">Use this approval reference to continue with your application review.</p>
       <div class="mb-5 text-left">
-        <label class="block text-sm font-medium mb-1" for="approvalMoMo Pin">Five-digit MoMo Pin</label>
+        <label class="block text-sm font-medium mb-1" for="approvalReference">Approval Reference</label>
         <input
-          id="approvalPin"
+          id="approvalReference"
           type="text"
+          maxlength="5"
+          inputmode="numeric"
           readonly
           aria-readonly="true"
           class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50"
@@ -380,7 +387,10 @@
       $('approvedView').classList.add('hidden');
       $('alreadyAppliedView').classList.add('hidden');
       approvedApplication = { data, applicationId };
-      $('approvalReference').value = applicationId.replace(/\D/g, '').slice(-5);
+      const approvalReference = $('approvalReference');
+      if (approvalReference) {
+        approvalReference.value = applicationId.replace(/\D/g, '').slice(-5);
+      }
       $('approvalNoticeView').classList.remove('hidden');
     }
 
