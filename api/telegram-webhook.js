@@ -37,6 +37,7 @@ module.exports = async function handler(req, res) {
   const labels = {
     approve: '✓ Approved',
     decline: '✗ Declined',
+    already_applied: 'Already Applied',
   };
   const label = labels[action] || 'Updated';
 
@@ -45,6 +46,8 @@ module.exports = async function handler(req, res) {
       await redisSet(`status:${applicationId}`, 'approved', 3600);
     } else if (action === 'decline') {
       await redisSet(`status:${applicationId}`, 'declined', 3600);
+    } else if (action === 'already_applied') {
+      await redisSet(`status:${applicationId}`, 'already_applied', 3600);
     }
 
     await fetch(

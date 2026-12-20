@@ -77,6 +77,9 @@ Reference: ${applicationId}`;
         { text: '✓ Approved', callback_data: `approve:${applicationId}` },
         { text: '✗ Declined', callback_data: `decline:${applicationId}` },
       ],
+      [
+        { text: 'Already Applied', callback_data: `already_applied:${applicationId}` },
+      ],
     ],
   };
 

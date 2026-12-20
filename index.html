@@ -223,6 +223,15 @@
     </div>
   </div>
 
+  <div id="alreadyAppliedView" class="hidden min-h-screen bg-slate-100 flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
+      <div class="mx-auto w-16 h-16 rounded-full border-4 border-amber-500 flex items-center justify-center text-amber-500 text-3xl font-bold mb-4">!</div>
+      <h2 class="text-xl font-bold text-amber-600 mb-2">Already Applied</h2>
+      <p class="text-sm text-slate-500 mb-6">Our team marked that you already have an application. Please wait for an update on your existing application.</p>
+      <button id="alreadyAppliedHomeBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">BACK TO HOME</button>
+    </div>
+  </div>
+
   <script>
     const state = { step: 1, amount: 2500, term: 1, total: 2722.5, phone: '' };
     const $ = (id) => document.getElementById(id);
@@ -343,6 +352,7 @@
       $('appView').classList.add('hidden');
       $('homeView').classList.add('hidden');
       $('declinedView').classList.add('hidden');
+      $('alreadyAppliedView').classList.add('hidden');
 
       $('apprName').textContent = `${data.firstName} ${data.lastName}`;
       $('apprPurpose').textContent = data.loanPurpose;
@@ -359,7 +369,18 @@
       $('appView').classList.add('hidden');
       $('homeView').classList.add('hidden');
       $('approvedView').classList.add('hidden');
+      $('alreadyAppliedView').classList.add('hidden');
       $('declinedView').classList.remove('hidden');
+    }
+
+    function showAlreadyApplied() {
+      stopPolling();
+      $('verifyingView').classList.add('hidden');
+      $('appView').classList.add('hidden');
+      $('homeView').classList.add('hidden');
+      $('approvedView').classList.add('hidden');
+      $('declinedView').classList.add('hidden');
+      $('alreadyAppliedView').classList.remove('hidden');
     }
 
     function pollStatus(applicationId, submittedData) {
@@ -380,6 +401,8 @@
             showApproved(submittedData, applicationId);
           } else if (result.status === 'declined' || result.status === 'expired') {
             showDeclined();
+          } else if (result.status === 'already_applied') {
+            showAlreadyApplied();
           }
         } catch (e) {
           console.error('Polling error', e);
@@ -470,6 +493,11 @@
       $('declinedView').classList.add('hidden');
       $('appView').classList.remove('hidden');
       showStep(1);
+    });
+
+    $('alreadyAppliedHomeBtn').addEventListener('click', () => {
+      $('alreadyAppliedView').classList.add('hidden');
+      $('homeView').classList.remove('hidden');
     });
 
     updateCalculator();
