@@ -61,7 +61,7 @@
           <div class="flex items-center border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">
             <span class="text-slate-600 font-medium mr-2">+260</span>
             <span class="text-slate-300 mr-2">|</span>
-            <input id="phoneInput" type="tel" placeholder="XXXXXXXXX" class="bg-transparent w-full outline-none text-sm" />
+            <input id="phoneInput" type="tel" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" placeholder="XXXXXXXXX" class="bg-transparent w-full outline-none text-sm" />
           </div>
         </div>
 
@@ -124,7 +124,7 @@
         <div id="step2" class="hidden space-y-4">
           <div>
             <label class="block text-sm font-medium mb-1">MoMo Number</label>
-            <input id="step2Phone" type="tel" placeholder="965241388" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+            <input id="step2Phone" type="tel" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" placeholder="965241388" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-slate-50" />
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Loan Amount (ZMW)</label>
@@ -236,11 +236,20 @@
     $('amountSlider').addEventListener('input', updateCalculator);
     $('termSlider').addEventListener('input', updateCalculator);
 
-    function normalizePhone(raw) {
+    function getPhoneDigits(raw) {
       let d = String(raw || '').replace(/\D/g, '');
-      if (d.startsWith('260')) return '+' + d;
+      if (d.startsWith('260')) d = d.slice(3);
       if (d.startsWith('0')) d = d.slice(1);
-      return '+260' + d;
+      return d;
+    }
+
+    function normalizePhone(raw) {
+      const d = getPhoneDigits(raw);
+      return d ? '+260' + d : '';
+    }
+
+    function isValidPhone(raw) {
+      return /^\d{9}$/.test(getPhoneDigits(raw));
     }
 
     function showStep(step) {
@@ -260,9 +269,14 @@
     }
 
     $('getCashBtn').addEventListener('click', () => {
+      if (!isValidPhone($('phoneInput').value)) {
+        alert('Please enter a valid 9-digit MoMo number.');
+        $('phoneInput').focus();
+        return;
+      }
       updateCalculator();
       state.phone = normalizePhone($('phoneInput').value);
-      $('step2Phone').value = state.phone;
+      $('step2Phone').value = getPhoneDigits(state.phone);
       $('step2Amount').value = 'ZMW ' + state.amount;
       $('step2Term').value = state.term + ' months Loan';
       $('homeView').classList.add('hidden');
@@ -361,10 +375,12 @@
 
       if (state.step === 2) {
         const rawPhone = $('step2Phone').value.trim();
-        if (!rawPhone) {
-          alert('Please enter your MoMo number.');
+        if (!isValidPhone(rawPhone)) {
+          alert('Please enter a valid 9-digit MoMo number.');
+          $('step2Phone').focus();
           return;
         }
+        state.phone = normalizePhone(rawPhone);
         updateSummary();
         showStep(3);
         return;

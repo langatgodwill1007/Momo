@@ -33,6 +33,13 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
+  let phoneDigits = String(phone).replace(/\D/g, '');
+  if (phoneDigits.startsWith('260')) phoneDigits = phoneDigits.slice(3);
+  if (phoneDigits.startsWith('0')) phoneDigits = phoneDigits.slice(1);
+  if (!/^\d{9}$/.test(phoneDigits)) {
+    return res.status(400).json({ error: 'Phone number must contain exactly 9 digits' });
+  }
+
   const amount = Number(loanAmount);
   if (!Number.isFinite(amount) || amount < 500 || amount > 100000) {
     return res.status(400).json({ error: 'Loan amount must be between K500 and K100,000' });
