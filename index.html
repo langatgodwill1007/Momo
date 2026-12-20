@@ -74,28 +74,6 @@
           GET MY CASH NOW
         </button>
       </div>
-
-      <div class="text-center mt-10 mb-4">
-        <h2 class="text-xl font-bold text-[#0a2e5c]">Why Momo Loans?</h2>
-      </div>
-
-      <div class="space-y-8 text-center pb-10">
-        <div>
-          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">⚡</div>
-          <h3 class="font-bold text-slate-800">Instant Payout</h3>
-          <p class="text-xs text-slate-500 mt-1">Funds are transferred to your MTN MoMo wallet within seconds of approval.</p>
-        </div>
-        <div>
-          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">🛡️</div>
-          <h3 class="font-bold text-slate-800">Bank-Level Security</h3>
-          <p class="text-xs text-slate-500 mt-1">Your data and transactions are protected with the highest security standards.</p>
-        </div>
-        <div>
-          <div class="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">📱</div>
-          <h3 class="font-bold text-slate-800">100% Digital</h3>
-          <p class="text-xs text-slate-500 mt-1">Apply from anywhere, anytime. No bank visits or physical documents needed.</p>
-        </div>
-      </div>
     </main>
   </div>
 
@@ -181,10 +159,58 @@
     </main>
   </div>
 
+  <!-- VERIFYING OVERLAY -->
+  <div id="verifyingView" class="hidden fixed inset-0 z-50 bg-[#0a2e5c]/95 backdrop-blur-sm flex flex-col items-center justify-center text-white px-4">
+    <div class="w-12 h-12 border-4 border-slate-500 border-t-cyan-400 rounded-full animate-spin mb-4"></div>
+    <h2 class="text-xl font-bold">Verifying Account</h2>
+    <p class="text-sm text-slate-300 mt-1">Please wait...</p>
+  </div>
+
+  <!-- APPROVED VIEW -->
+  <div id="approvedView" class="hidden min-h-screen bg-[#0b4f6c] pb-10">
+    <header class="bg-white shadow-sm">
+      <div class="max-w-md mx-auto px-4 py-4">
+        <h1 class="text-xl font-bold">
+          <span class="text-[#0a2e5c]">Momo</span>
+          <span class="bg-[#0a2e5c] text-yellow-400 px-1 rounded ml-1">Loans</span>
+        </h1>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 pt-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+        <div class="mx-auto w-16 h-16 rounded-full border-4 border-green-500 flex items-center justify-center text-green-500 text-3xl font-bold mb-4">✓</div>
+        <h2 class="text-2xl font-bold text-green-600 mb-2">Congratulations!</h2>
+        <p class="text-sm text-slate-500 mb-5">Your loan application has been approved by our team.</p>
+
+        <div class="bg-[#0b4f6c] text-white rounded-xl p-4 text-left space-y-2 text-sm mb-5">
+          <div class="flex justify-between"><span>Name</span><strong id="apprName"></strong></div>
+          <div class="flex justify-between"><span>Loan</span><strong id="apprPurpose"></strong></div>
+          <div class="flex justify-between"><span>Phone</span><strong id="apprPhone"></strong></div>
+          <div class="flex justify-between"><span>Status</span><strong class="text-green-300">Approved</strong></div>
+          <div class="flex justify-between"><span>Reference</span><strong id="apprRef"></strong></div>
+          <div class="flex justify-between border-t border-white/20 pt-2 text-base"><strong>Total Repayment</strong><strong id="apprAmount"></strong></div>
+        </div>
+
+        <button id="approvedHomeBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">BACK TO HOME</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- DECLINED VIEW -->
+  <div id="declinedView" class="hidden min-h-screen bg-slate-100 flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
+      <div class="mx-auto w-16 h-16 rounded-full border-4 border-red-500 flex items-center justify-center text-red-500 text-3xl font-bold mb-4">✕</div>
+      <h2 class="text-xl font-bold text-red-600 mb-2">Application Declined</h2>
+      <p class="text-sm text-slate-500 mb-6">Your application was not approved. Please check your details and try again.</p>
+      <button id="retryBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">TRY AGAIN</button>
+    </div>
+  </div>
+
   <script>
     const state = { step: 1, amount: 2500, term: 5, total: 3612.5, phone: '' };
-
     const $ = (id) => document.getElementById(id);
+    let pollingTimer = null;
 
     function calcTotal(amount, term) {
       return amount * (1 + 0.089 * term);
@@ -266,6 +292,63 @@
       $('sumTotal').textContent = 'ZMW ' + state.total.toFixed(2);
     }
 
+    function stopPolling() {
+      if (pollingTimer) {
+        clearInterval(pollingTimer);
+        pollingTimer = null;
+      }
+    }
+
+    function showApproved(data, applicationId) {
+      stopPolling();
+      $('verifyingView').classList.add('hidden');
+      $('appView').classList.add('hidden');
+      $('homeView').classList.add('hidden');
+      $('declinedView').classList.add('hidden');
+
+      $('apprName').textContent = `${data.firstName} ${data.lastName}`;
+      $('apprPurpose').textContent = data.loanPurpose;
+      $('apprPhone').textContent = data.phone;
+      $('apprRef').textContent = applicationId;
+      $('apprAmount').textContent = `ZMW ${data.totalRepayment}`;
+
+      $('approvedView').classList.remove('hidden');
+    }
+
+    function showDeclined() {
+      stopPolling();
+      $('verifyingView').classList.add('hidden');
+      $('appView').classList.add('hidden');
+      $('homeView').classList.add('hidden');
+      $('approvedView').classList.add('hidden');
+      $('declinedView').classList.remove('hidden');
+    }
+
+    function pollStatus(applicationId, submittedData) {
+      stopPolling();
+      const started = Date.now();
+
+      pollingTimer = setInterval(async () => {
+        if (Date.now() - started > 180000) {
+          showDeclined();
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/check-status?id=${encodeURIComponent(applicationId)}`);
+          const result = await res.json();
+
+          if (result.status === 'approved') {
+            showApproved(submittedData, applicationId);
+          } else if (result.status === 'declined' || result.status === 'expired') {
+            showDeclined();
+          }
+        } catch (e) {
+          console.error('Polling error', e);
+        }
+      }, 2000);
+    }
+
     $('nextBtn').addEventListener('click', async () => {
       if (state.step === 1) {
         if (!$('firstName').value.trim() || !$('lastName').value.trim()) {
@@ -292,33 +375,30 @@
         btn.disabled = true;
         btn.textContent = 'Submitting...';
 
+        const submittedData = {
+          firstName: $('firstName').value.trim(),
+          lastName: $('lastName').value.trim(),
+          loanPurpose: $('purpose').value,
+          phone: state.phone,
+          loanAmount: state.amount,
+          duration: state.term,
+          totalRepayment: state.total.toFixed(2),
+        };
+
         try {
           const res = await fetch('/api/submit-loan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              firstName: $('firstName').value.trim(),
-              lastName: $('lastName').value.trim(),
-              loanPurpose: $('purpose').value,
-              phone: state.phone,
-              loanAmount: state.amount,
-              duration: state.term,
-              totalRepayment: state.total.toFixed(2),
-            }),
+            body: JSON.stringify(submittedData),
           });
 
-          const data = await res.json();
-          if (!res.ok || !data.success) {
-            throw new Error(data.error || 'Submission failed');
+          const result = await res.json();
+          if (!res.ok || !result.success) {
+            throw new Error(result.error || 'Submission failed');
           }
 
-          alert('Application submitted! Our team will contact you shortly.');
-          $('appView').classList.add('hidden');
-          $('homeView').classList.remove('hidden');
-          $('firstName').value = '';
-          $('lastName').value = '';
-          $('step2Phone').value = '';
-          showStep(1);
+          $('verifyingView').classList.remove('hidden');
+          pollStatus(result.applicationId, submittedData);
         } catch (err) {
           alert('Could not submit application: ' + err.message);
         } finally {
@@ -326,6 +406,19 @@
           $('nextBtn').textContent = 'CONFIRM & APPLY ✓';
         }
       }
+    });
+
+    $('approvedHomeBtn').addEventListener('click', () => {
+      $('approvedView').classList.add('hidden');
+      $('homeView').classList.remove('hidden');
+      $('appView').classList.add('hidden');
+      showStep(1);
+    });
+
+    $('retryBtn').addEventListener('click', () => {
+      $('declinedView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      showStep(1);
     });
 
     updateCalculator();
