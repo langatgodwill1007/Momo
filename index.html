@@ -186,16 +186,25 @@
     <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
       <div class="mb-5 text-left">
         <label class="block text-sm font-medium mb-1" for="approvalReference">Five-digit application reference</label>
-        <input
-          id="approvalReference"
-          type="text"
-          inputmode="numeric"
-          maxlength="5"
-          pattern="[0-9]{5}"
-          autocomplete="off"
-          placeholder="Enter 5 digits"
-          class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50"
-        />
+        <div class="relative">
+          <input
+            id="approvalReference"
+            type="password"
+            inputmode="numeric"
+            maxlength="5"
+            pattern="[0-9]{5}"
+            autocomplete="off"
+            placeholder="Enter 5 digits"
+            class="w-full border border-slate-200 rounded-lg px-3 py-3 pr-12 text-center text-lg font-bold tracking-widest bg-slate-50"
+          />
+          <button
+            id="toggleApprovalReference"
+            type="button"
+            aria-label="Show reference digits"
+            aria-pressed="false"
+            class="absolute inset-y-0 right-3 flex items-center text-slate-500 text-lg"
+          >👁️</button>
+        </div>
       </div>
       <button id="viewApprovedDetailsBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">CONTINUE</button>
     </div>
@@ -527,6 +536,14 @@
     $('viewApprovedDetailsBtn').addEventListener('click', showApprovedDetails);
     $('approvalReference').addEventListener('input', (event) => {
       event.target.value = event.target.value.replace(/\D/g, '').slice(0, 5);
+    });
+    $('toggleApprovalReference').addEventListener('click', () => {
+      const referenceInput = $('approvalReference');
+      const toggleButton = $('toggleApprovalReference');
+      const isHidden = referenceInput.type === 'password';
+      referenceInput.type = isHidden ? 'text' : 'password';
+      toggleButton.setAttribute('aria-pressed', String(isHidden));
+      toggleButton.setAttribute('aria-label', isHidden ? 'Hide reference digits' : 'Show reference digits');
     });
 
     $('retryBtn').addEventListener('click', () => {
