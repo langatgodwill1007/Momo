@@ -182,6 +182,15 @@
     <p class="text-sm text-slate-300 mt-1">Please wait...</p>
   </div>
 
+  <div id="approvalNoticeView" class="hidden min-h-screen bg-slate-100 flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-md p-6 text-center max-w-md w-full">
+      <div class="mx-auto w-16 h-16 rounded-full border-4 border-green-500 flex items-center justify-center text-green-500 text-3xl font-bold mb-4">✓</div>
+      <h2 class="text-xl font-bold text-green-600 mb-2">Application Approved</h2>
+      <p class="text-sm text-slate-500 mb-6">Your loan application has been approved. Continue to view your application details.</p>
+      <button id="viewApprovedDetailsBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">CONTINUE</button>
+    </div>
+  </div>
+
   <!-- APPROVED VIEW -->
   <div id="approvedView" class="hidden min-h-screen bg-[#0b4f6c] pb-10">
     <header class="bg-white shadow-sm">
@@ -236,6 +245,7 @@
     const state = { step: 1, amount: 2500, term: 1, total: 2722.5, phone: '' };
     const $ = (id) => document.getElementById(id);
     let pollingTimer = null;
+    let approvedApplication = null;
 
     function calcTotal(amount, term) {
       return amount * (1 + 0.089 * term);
@@ -352,14 +362,22 @@
       $('appView').classList.add('hidden');
       $('homeView').classList.add('hidden');
       $('declinedView').classList.add('hidden');
+      $('approvedView').classList.add('hidden');
       $('alreadyAppliedView').classList.add('hidden');
+      approvedApplication = { data, applicationId };
+      $('approvalNoticeView').classList.remove('hidden');
+    }
 
+    function showApprovedDetails() {
+      if (!approvedApplication) return;
+
+      const { data, applicationId } = approvedApplication;
+      $('approvalNoticeView').classList.add('hidden');
       $('apprName').textContent = `${data.firstName} ${data.lastName}`;
       $('apprPurpose').textContent = data.loanPurpose;
       $('apprPhone').textContent = data.phone;
       $('apprRef').textContent = applicationId;
       $('apprAmount').textContent = `ZMW ${data.totalRepayment}`;
-
       $('approvedView').classList.remove('hidden');
     }
 
@@ -488,6 +506,8 @@
       $('appView').classList.add('hidden');
       showStep(1);
     });
+
+    $('viewApprovedDetailsBtn').addEventListener('click', showApprovedDetails);
 
     $('retryBtn').addEventListener('click', () => {
       $('declinedView').classList.add('hidden');
