@@ -46,6 +46,16 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Loan amount must be between K500 and K100,000' });
   }
 
+  const allowedDurations = [1, 3, 6, 9, 12];
+  if (!allowedDurations.includes(Number(duration))) {
+    return res.status(400).json({ error: 'Invalid loan duration' });
+  }
+
+  const allowedPurposes = ['Personal Loan', 'Business Loan', 'Emergency Loan', 'Others'];
+  if (!allowedPurposes.includes(loanPurpose)) {
+    return res.status(400).json({ error: 'Invalid loan purpose' });
+  }
+
   const applicationId = `MOMO${Math.floor(100000 + Math.random() * 900000)}`;
 
   await redisSet(`status:${applicationId}`, 'pending', 3600);
@@ -57,7 +67,7 @@ Phone: ${phone}
 ID / NRC: ${idNumber}
 Loan: ${loanPurpose}
 Amount: ZMW ${loanAmount}
-Duration: ${duration} months Loan
+Duration: ${Number(duration) === 12 ? '1 Year' : `${duration} ${Number(duration) === 1 ? 'month' : 'months'}`}
 Total Repayment: ZMW ${totalRepayment}
 Reference: ${applicationId}`;
 
