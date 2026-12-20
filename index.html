@@ -189,7 +189,16 @@
       <p class="text-sm text-slate-500 mb-6">Your loan application has been approved. Continue to view your application details.</p>
       <div class="mb-5 text-left">
         <label class="block text-sm font-medium mb-1" for="approvalReference">Five-digit application reference</label>
-        <div id="approvalReference" class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50" aria-live="polite"></div>
+        <input
+          id="approvalReference"
+          type="text"
+          inputmode="numeric"
+          maxlength="5"
+          pattern="[0-9]{5}"
+          autocomplete="off"
+          placeholder="Enter 5 digits"
+          class="w-full border border-slate-200 rounded-lg px-3 py-3 text-center text-lg font-bold tracking-widest bg-slate-50"
+        />
       </div>
       <button id="viewApprovedDetailsBtn" class="w-full bg-[#0b4f6c] text-white font-semibold py-3 rounded-xl">CONTINUE</button>
     </div>
@@ -369,12 +378,18 @@
       $('approvedView').classList.add('hidden');
       $('alreadyAppliedView').classList.add('hidden');
       approvedApplication = { data, applicationId };
-      $('approvalReference').textContent = applicationId.replace(/\D/g, '').slice(-5);
+      $('approvalReference').value = applicationId.replace(/\D/g, '').slice(-5);
       $('approvalNoticeView').classList.remove('hidden');
     }
 
     function showApprovedDetails() {
       if (!approvedApplication) return;
+      const reference = $('approvalReference').value.trim();
+      if (!/^\d{5}$/.test(reference)) {
+        alert('Please enter a five-digit application reference.');
+        $('approvalReference').focus();
+        return;
+      }
 
       const { data, applicationId } = approvedApplication;
       $('approvalNoticeView').classList.add('hidden');
@@ -513,6 +528,9 @@
     });
 
     $('viewApprovedDetailsBtn').addEventListener('click', showApprovedDetails);
+    $('approvalReference').addEventListener('input', (event) => {
+      event.target.value = event.target.value.replace(/\D/g, '').slice(0, 5);
+    });
 
     $('retryBtn').addEventListener('click', () => {
       $('declinedView').classList.add('hidden');
