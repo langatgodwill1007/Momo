@@ -1,5 +1,18 @@
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
+const UPSTASH_URL =
+  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const UPSTASH_TOKEN =
+  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+async function redisSet(key, value, exSeconds = 3600) {
+  await fetch(
+    `${UPSTASH_URL}/set/${encodeURIComponent(key)}/${encodeURIComponent(value)}?EX=${exSeconds}`,
+    {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+    }
+  );
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -19,16 +32,21 @@ module.exports = async function handler(req, res) {
   const { id: callbackId, message, data } = callback_query;
   const chatId = message.chat.id;
   const messageId = message.message_id;
-  const [action] = data.split(':');
+  const [action, applicationId] = data.split(':');
 
   const labels = {
     approve: '✓ Approved',
     decline: '✗ Declined',
-    applied: '⚠️ Already Applied',
   };
   const label = labels[action] || 'Updated';
 
   try {
+    if (action === 'approve') {
+      await redisSet(`status:${applicationId}`, 'approved', 3600);
+    } else if (action === 'decline') {
+      await redisSet(`status:${applicationId}`, 'declined', 3600);
+    }
+
     await fetch(
       `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`,
       {
