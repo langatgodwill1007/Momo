@@ -33,6 +33,11 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
+  const amount = Number(loanAmount);
+  if (!Number.isFinite(amount) || amount < 500 || amount > 100000) {
+    return res.status(400).json({ error: 'Loan amount must be between K500 and K100,000' });
+  }
+
   const applicationId = `MOMO${Math.floor(100000 + Math.random() * 900000)}`;
 
   await redisSet(`status:${applicationId}`, 'pending', 3600);
