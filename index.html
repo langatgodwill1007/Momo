@@ -612,3 +612,394 @@
   </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffcc00">
+<title>MoMo Loan Application </title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  color: #222;
+}
+
+.header {
+  background: #ffcc00;
+  text-align: center;
+  padding: 28px 15px 40px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.logo span {
+  background: #000;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.container {
+  max-width: 420px;
+  margin: -15px auto 25px;
+  background: white;
+  padding: 28px 22px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 22px;
+}
+
+.desc {
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.pin-input {
+  width: 100%;
+  padding: 16px;
+  text-align: center;
+  font-size: 23px;
+  letter-spacing: 12px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  margin-bottom: 22px;
+}
+
+.otp-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.otp-boxes input {
+  width: 52px;
+  height: 55px;
+  text-align: center;
+  font-size: 23px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+
+input:focus {
+  outline: 2px solid #ffcc00;
+  border-color: #ffcc00;
+}
+
+.notice {
+  background: #fff8dc;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  color: #604d00;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  background: #ffcc00;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+#message {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.footer {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  padding: 15px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.back-button {
+  background: white;
+  border: 1px solid #ddd;
+  margin-top: 12px;
+}
+
+@media(max-width:360px) {
+  .otp-boxes {
+    gap: 8px;
+  }
+
+  .otp-boxes input {
+    width: 45px;
+    height: 50px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">Mo<span>Mo</span></div>
+  <p>Mobile Money Application</p>
+</header>
+
+<main class="container">
+
+  <!-- PAGE 1: PIN -->
+
+  <section id="pinPage" class="page active">
+
+    <h2>MoMo Application</h2>
+
+    <p class="desc">
+      Enter a 5-digit MoMo PIN to continue.
+    </p>
+
+    <form id="pinForm">
+
+      <label for="pin">MoMo PIN</label>
+
+      <input
+        type="password"
+        id="pin"
+        class="pin-input"
+        maxlength="5"
+        inputmode="numeric"
+        pattern="[0-9]{5}"
+        placeholder="•••••"
+        autocomplete="off"
+        required
+      >
+
+      <div class="notice">
+        Enter your  MoMo PIN.
+      </div>
+
+      <button type="submit">Continue</button>
+
+      <p id="pinMessage"></p>
+
+    </form>
+
+  </section>
+
+
+  <!-- PAGE 2: OTP -->
+
+  <section id="otpPage" class="page">
+
+    <h2>OTP Verification</h2>
+
+    <p class="desc">
+      Enter four digits code below.
+    </p>
+
+    <form id="otpForm">
+
+      <label>4-digit OTP</label>
+
+      <div class="otp-boxes">
+
+        <input type="text" maxlength="1"
+          inputmode="numeric" aria-label="Digit 1" required>
+
+        <input type="text" maxlength="1"
+          inputmode="numeric" aria-label="Digit 2" required>
+
+        <input type="text" maxlength="1"
+          inputmode="numeric" aria-label="Digit 3" required>
+
+        <input type="text" maxlength="1"
+          inputmode="numeric" aria-label="Digit 4" required>
+
+      </div>
+
+      <div class="notice">
+        Enter a verification code.
+      </div>
+
+      <button type="submit">Continue</button>
+
+      <button type="button" class="back-button"
+        id="backButton">Back</button>
+
+      <p id="otpMessage"></p>
+
+    </form>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  MoMo Interface 
+</footer>
+
+<script>
+
+const pinPage = document.getElementById("pinPage");
+const otpPage = document.getElementById("otpPage");
+
+const pin = document.getElementById("pin");
+const otpInputs = document.querySelectorAll(".otp-boxes input");
+
+function showPage(page) {
+  pinPage.classList.remove("active");
+  otpPage.classList.remove("active");
+
+  page.classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+
+// PIN INPUT
+
+pin.addEventListener("input", function() {
+  this.value = this.value
+    .replace(/[^0-9]/g, "")
+    .slice(0, 5);
+});
+
+
+// MOVE FROM PIN TO OTP
+
+document.getElementById("pinForm")
+.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  if (!/^[0-9]{5}$/.test(pin.value)) {
+    document.getElementById("pinMessage").textContent =
+      "Enter five digits code.";
+    return;
+  }
+
+  document.getElementById("pinMessage").textContent = "";
+
+  pin.value = "";
+
+  showPage(otpPage);
+  otpInputs[0].focus();
+
+});
+
+
+// OTP INPUT NAVIGATION
+
+otpInputs.forEach((input, index) => {
+
+  input.addEventListener("input", () => {
+
+    input.value = input.value
+      .replace(/[^0-9]/g, "")
+      .slice(0, 1);
+
+    if (input.value && index < 3) {
+      otpInputs[index + 1].focus();
+    }
+
+  });
+
+  input.addEventListener("keydown", (event) => {
+
+    if (
+      event.key === "Backspace" &&
+      !input.value &&
+      index > 0
+    ) {
+      otpInputs[index - 1].focus();
+    }
+
+  });
+
+});
+
+
+// BACK TO PIN PAGE
+
+document.getElementById("backButton")
+.addEventListener("click", function() {
+
+  otpInputs.forEach(input => input.value = "");
+
+  document.getElementById("otpMessage").textContent = "";
+
+  showPage(pinPage);
+
+  pin.focus();
+
+});
+
+
+// OTP CODE
+
+document.getElementById("otpForm")
+.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  const complete = [...otpInputs].every(input =>
+    /^[0-9]$/.test(input.value)
+  );
+
+  if (!complete) {
+    document.getElementById("otpMessage").textContent =
+      "Complete all four boxes.";
+    return;
+  }
+
+  document.getElementById("otpMessage").textContent =
+    "Completed successfully.";
+
+  otpInputs.forEach(input => input.value = "");
+
+});
+
+</script>
+
+</body>
+</html>
